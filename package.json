@@ -1,0 +1,17 @@
+{
+  "name": "file-room",
+  "version": "1.0.0",
+  "private": true,
+  "description": "パスワード付きかんたんファイル共有 — 部屋を作ってファイルを置いて、パスワードを知る人だけがダウンロードできる",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.0",
+    "multer": "^2.0.0"
+  }
+}
