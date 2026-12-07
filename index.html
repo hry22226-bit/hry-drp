@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="black">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Room Share</title>
+  <style>
+    :root[data-theme="black"] {
+      --bg: #0a0a0a;
+      --surface: #141414;
+      --surface-hover: #1d1d1d;
+      --border: #2b2b2b;
+      --border-strong: #444444;
+      --text: #f5f5f5;
+      --text-sub: #9e9e9e;
+      --btn-bg: #ffffff;
+      --btn-text: #0a0a0a;
+      --btn-hover: #e2e2e2;
+      --danger: #ff6b6b;
+      --danger-bg: rgba(255, 107, 107, 0.12);
+    }
+
+    :root[data-theme="white"] {
+      --bg: #ffffff;
+      --surface: #f7f7f7;
+      --surface-hover: #efefef;
+      --border: #e0e0e0;
+      --border-strong: #b8b8b8;
+      --text: #111111;
+      --text-sub: #666666;
+      --btn-bg: #111111;
+      --btn-text: #ffffff;
+      --btn-hover: #2c2c2c;
+      --danger: #d93025;
+      --danger-bg: rgba(217, 48, 37, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 20px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .theme-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .theme-switch button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .theme-switch button.active {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .desc {
+      font-size: 0.86rem;
+      color: var(--text-sub);
+      margin-bottom: 16px;
+    }
+
+    .pw-wrap {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    input[type="password"],
+    input[type="text"],
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 13px;
+      font-size: 0.96rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--border-strong);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color 0.15s, opacity 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border-color: var(--btn-bg);
+    }
+
+    .btn-primary:hover {
+      background: var(--btn-hover);
+      border-color: var(--btn-hover);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      border-radius: 6px;
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: var(--border);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+    }
+
+    .auth-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: none;
+    }
+
+    .msg.show {
+      display: block;
+    }
+
+    .msg.error {
+      color: var(--danger);
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .room-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .room-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text);
+      display: inline-block;
+    }
+
+    .room-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .dropzone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 28px 16px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--bg);
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      background: var(--surface-hover);
+      border-color: var(--text);
+    }
+
+    .dropzone-main {
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .dropzone-sub {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+    }
+
+    .progress-box {
+      margin-top: 12px;
+      display: none;
+    }
+
+    .progress-box.show {
+      display: block;
+    }
+
+    .progress-label {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--text);
+      transition: width 0.1s linear;
+    }
+
+    .note-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      margin-top: 12px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .count-badge {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .item-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .item-name {
+      font-weight: 600;
+      font-size: 0.93rem;
+      word-break: break-all;
+    }
+
+    .item-meta {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .item-note {
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .item-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--text-sub);
+      font-size: 0.88rem;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+    }
+
+    .footer-zone {
+      margin-top: 20px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 480px) {
+      .auth-actions {
+        grid-template-columns: 1fr;
+      }
+      .note-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .item-top {
+        flex-direction: column;
+      }
+      .item-btns {
+        width: 100%;
+        justify-content: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">Room Share</div>
+      <div class="theme-switch" role="group" aria-label="テーマ切り替え">
+        <button type="button" id="themeBlackBtn" data-set-theme="black">ブラック</button>
+        <button type="button" id="themeWhiteBtn" data-set-theme="white">ホワイト</button>
+      </div>
+    </header>
+
+    <!-- 入室・部屋作成画面 -->
+    <section id="authView" class="card">
+      <div class="card-title">パスワードで部屋を作成・入室</div>
+      <p class="desc">文字のみ・数字のみ・英数字・記号・日本語など、自由なパスワードが使えます。</p>
+
+      <div class="pw-wrap">
+        <input
+          type="password"
+          id="passwordInput"
+          placeholder="パスワードを入力"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button type="button" id="togglePwBtn" class="btn">表示</button>
+      </div>
+
+      <div class="auth-actions">
+        <button type="button" id="enterRoomBtn" class="btn btn-primary">部屋に入る</button>
+        <button type="button" id="createRoomBtn" class="btn">部屋を作成</button>
+      </div>
+
+      <div id="authMsg" class="msg"></div>
+    </section>
+
+    <!-- 部屋内画面 -->
+    <section id="roomView" class="hidden">
+      <div class="room-bar">
+        <div class="room-status">
+          <span class="dot"></span>
+          <span>部屋に入室中</span>
+        </div>
+        <div class="room-actions">
+          <button type="button" id="copyPwBtn" class="btn btn-sm">パスワードをコピー</button>
+          <button type="button" id="refreshBtn" class="btn btn-sm">更新</button>
+          <button type="button" id="leaveBtn" class="btn btn-sm">退出</button>
+        </div>
+      </div>
+
+      <!-- アップロードカード -->
+      <div class="card">
+        <div class="card-title">ファイル・テキストを送る</div>
+        <p class="desc">同じパスワードで部屋に入った人が受け取れます（24時間後に自動消去）。</p>
+
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="ファイルをアップロード">
+          <div class="dropzone-main">クリックしてファイルを選択 または ここにドロップ</div>
+          <div class="dropzone-sub">複数ファイル対応・あらゆる形式OK</div>
+          <input type="file" id="fileInput" class="hidden" multiple />
+        </div>
+
+        <div id="progressBox" class="progress-box">
+          <div class="progress-label">
+            <span id="progressText">アップロード中...</span>
+            <span id="progressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressBar" class="progress-bar"></div>
+          </div>
+        </div>
+
+        <div class="note-row">
+          <textarea id="noteInput" rows="2" placeholder="テキスト・URL・メモを共有したい場合はここに入力"></textarea>
+          <button type="button" id="sendNoteBtn" class="btn">テキスト追加</button>
+        </div>
+
+        <div id="roomMsg" class="msg"></div>
+      </div>
+
+      <!-- 共有リストカード -->
+      <div class="card">
+        <div class="section-head">
+          <div class="card-title" style="margin-bottom: 0;">部屋の共有リスト</div>
+          <span id="itemCount" class="count-badge">0 件</span>
+        </div>
+        <div id="itemList" class="item-list"></div>
+      </div>
+
+      <div class="footer-zone">
+        <button type="button" id="deleteRoomBtn" class="btn btn-sm btn-danger">この部屋を削除</button>
+        <div id="confirmDeleteBox" class="hidden" style="display: inline-flex; gap: 6px; align-items: center;">
+          <span style="font-size: 0.82rem; color: var(--danger);">部屋と全ファイルを削除しますか？</span>
+          <button type="button" id="confirmDeleteYes" class="btn btn-sm btn-danger">削除する</button>
+          <button type="button" id="confirmDeleteNo" class="btn btn-sm">キャンセル</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      // テーマ管理（ブラック / ホワイト）
+      const htmlEl = document.documentElement;
+      const themeBlackBtn = document.getElementById('themeBlackBtn');
+      const themeWhiteBtn = document.getElementById('themeWhiteBtn');
+
+      function applyTheme(theme) {
+        const t = theme === 'white' ? 'white' : 'black';
+        htmlEl.setAttribute('data-theme', t);
+        themeBlackBtn.classList.toggle('active', t === 'black');
+        themeWhiteBtn.classList.toggle('active', t === 'white');
+        try {
+          localStorage.setItem('room_share_theme', t);
+        } catch {}
+      }
+
+      let savedTheme = 'black';
+      try {
+        savedTheme = localStorage.getItem('room_share_theme') || 'black';
+      } catch {}
+      applyTheme(savedTheme);
+
+      themeBlackBtn.addEventListener('click', () => applyTheme('black'));
+      themeWhiteBtn.addEventListener('click', () => applyTheme('white'));
+
+      // 要素参照
+      const authView = document.getElementById('authView');
+      const roomView = document.getElementById('roomView');
+      const passwordInput = document.getElementById('passwordInput');
+      const togglePwBtn = document.getElementById('togglePwBtn');
+      const enterRoomBtn = document.getElementById('enterRoomBtn');
+      const createRoomBtn = document.getElementById('createRoomBtn');
+      const authMsg = document.getElementById('authMsg');
+
+      const copyPwBtn = document.getElementById('copyPwBtn');
+      const refreshBtn = document.getElementById('refreshBtn');
+      const leaveBtn = document.getElementById('leaveBtn');
+      const dropzone = document.getElementById('dropzone');
+      const fileInput = document.getElementById('fileInput');
+      const progressBox = document.getElementById('progressBox');
+      const progressText = document.getElementById('progressText');
+      const progressPct = document.getElementById('progressPct');
+      const progressBar = document.getElementById('progressBar');
+      const noteInput = document.getElementById('noteInput');
+      const sendNoteBtn = document.getElementById('sendNoteBtn');
+      const roomMsg = document.getElementById('roomMsg');
+      const itemCount = document.getElementById('itemCount');
+      const itemList = document.getElementById('itemList');
+
+      const deleteRoomBtn = document.getElementById('deleteRoomBtn');
+      const confirmDeleteBox = document.getElementById('confirmDeleteBox');
+      const confirmDeleteYes = document.getElementById('confirmDeleteYes');
+      const confirmDeleteNo = document.getElementById('confirmDeleteNo');
+
+      let currentToken = '';
+      let currentPassword = '';
+      let pollTimer = null;
+      let isUploading = false;
+
+      function showMessage(el, text, isError = false) {
+        if (!text) {
+          el.className = 'msg';
+          el.textContent = '';
+          return;
+        }
+        el.textContent = text;
+        el.className = isError ? 'msg show error' : 'msg show';
+      }
+
+      function formatBytes(bytes) {
+        if (bytes === 0) return '0 B';
+        const units = ['B', 'KB', 'MB', 'GB'];
+        const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+        const val = bytes / Math.pow(1024, i);
+        return `${i === 0 ? val : val.toFixed(1)} ${units[i]}`;
+      }
+
+      function formatTime(ts) {
+        const d = new Date(ts);
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      async function copyText(text, btn, defaultLabel) {
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = 'コピー完了';
+          setTimeout(() => { btn.textContent = defaultLabel; }, 1400);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          btn.textContent = 'コピー完了';
+          setTimeout(() => { btn.textContent = defaultLabel; }, 1400);
+        }
+      }
+
+      // パスワード表示切替
+      togglePwBtn.addEventListener('click', () => {
+        const isPw = passwordInput.type === 'password';
+        passwordInput.type = isPw ? 'text' : 'password';
+        togglePwBtn.textContent = isPw ? '隠す' : '表示';
+      });
+
+      passwordInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleAuth('enter');
+        }
+      });
+
+      enterRoomBtn.addEventListener('click', () => handleAuth('enter'));
+      createRoomBtn.addEventListener('click', () => handleAuth('create'));
+
+      async function handleAuth(mode) {
+        const pw = passwordInput.value;
+        if (!pw) {
+          showMessage(authMsg, 'パスワードを入力してください。', true);
+          passwordInput.focus();
+          return;
+        }
+        showMessage(authMsg, '');
+        enterRoomBtn.disabled = true;
+        createRoomBtn.disabled = true;
+
+        try {
+          const endpoint = mode === 'create' ? './api/rooms/create' : './api/rooms/enter';
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password: pw })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showMessage(authMsg, data.error || 'エラーが発生しました。', true);
+            return;
+          }
+          currentToken = data.token;
+          currentPassword = pw;
+          openRoomView(data.room);
+        } catch {
+          showMessage(authMsg, '通信エラーが発生しました。', true);
+        } finally {
+          enterRoomBtn.disabled = false;
+          createRoomBtn.disabled = false;
+        }
+      }
+
+      function openRoomView(room) {
+        authView.classList.add('hidden');
+        roomView.classList.remove('hidden');
+        showMessage(roomMsg, '');
+        resetDeleteConfirm();
+        renderItems(room.items || []);
+
+        if (pollTimer) clearInterval(pollTimer);
+        pollTimer = setInterval(() => {
+          if (!isUploading) fetchRoomSilent();
+        }, 5000);
+      }
+
+      function leaveRoom(msg = '') {
+        currentToken = '';
+        currentPassword = '';
+        if (pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+        roomView.classList.add('hidden');
+        authView.classList.remove('hidden');
+        showMessage(authMsg, msg, false);
+      }
+
+      async function fetchRoomSilent() {
+        if (!currentToken) return;
+        try {
+          const res = await fetch('./api/rooms', {
+            headers: { 'X-Room-Token': currentToken }
+          });
+          if (res.status === 404 || res.status === 401) {
+            leaveRoom('部屋が削除されたか、有効期限が切れました。');
+            return;
+          }
+          if (!res.ok) return;
+          const data = await res.json();
+          renderItems(data.room.items || []);
+        } catch {}
+      }
+
+      function renderItems(items) {
+        itemCount.textContent = `${items.length} 件`;
+        itemList.innerHTML = '';
+
+        if (!items.length) {
+          const empty = document.createElement('div');
+          empty.className = 'empty';
+          empty.textContent = 'まだ共有されたファイルやテキストはありません。';
+          itemList.appendChild(empty);
+          return;
+        }
+
+        for (const item of items) {
+          const row = document.createElement('div');
+          row.className = 'item';
+
+          const top = document.createElement('div');
+          top.className = 'item-top';
+
+          const info = document.createElement('div');
+          info.className = 'item-info';
+
+          const nameEl = document.createElement('div');
+          nameEl.className = 'item-name';
+          nameEl.textContent = item.kind === 'file' ? item.name : '共有テキスト';
+
+          const metaEl = document.createElement('div');
+          metaEl.className = 'item-meta';
+          metaEl.textContent = item.kind === 'file'
+            ? `${formatBytes(item.size)} ・ ${formatTime(item.createdAt)}`
+            : `${item.text.length} 文字 ・ ${formatTime(item.createdAt)}`;
+
+          info.appendChild(nameEl);
+          info.appendChild(metaEl);
+
+          const btns = document.createElement('div');
+          btns.className = 'item-btns';
+
+          if (item.kind === 'file') {
+            const dl = document.createElement('a');
+            dl.className = 'btn btn-sm btn-primary';
+            dl.href = `./api/files/${encodeURIComponent(item.id)}?token=${encodeURIComponent(currentToken)}`;
+            dl.setAttribute('download', item.name);
+            dl.textContent = '受け取る';
+            btns.appendChild(dl);
+          } else {
+            const cpBtn = document.createElement('button');
+            cpBtn.type = 'button';
+            cpBtn.className = 'btn btn-sm btn-primary';
+            cpBtn.textContent = 'コピー';
+            cpBtn.addEventListener('click', () => copyText(item.text, cpBtn, 'コピー'));
+            btns.appendChild(cpBtn);
+          }
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-sm btn-danger';
+          delBtn.textContent = '削除';
+          delBtn.addEventListener('click', () => deleteItem(item.id, delBtn));
+          btns.appendChild(delBtn);
+
+          top.appendChild(info);
+          top.appendChild(btns);
+          row.appendChild(top);
+
+          if (item.kind === 'note') {
+            const noteBody = document.createElement('div');
+            noteBody.className = 'item-note';
+            noteBody.textContent = item.text;
+            row.appendChild(noteBody);
+          }
+
+          itemList.appendChild(row);
+        }
+      }
+
+      // ファイルアップロード
+      dropzone.addEventListener('click', () => fileInput.click());
+      dropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          fileInput.click();
+        }
+      });
+
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+      });
+      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+          uploadFiles(Array.from(e.dataTransfer.files));
+        }
+      });
+
+      fileInput.addEventListener('change', () => {
+        if (fileInput.files && fileInput.files.length) {
+          uploadFiles(Array.from(fileInput.files));
+          fileInput.value = '';
+        }
+      });
+
+      function uploadSingleFile(file, index, total) {
+        return new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open('POST', './api/files');
+          xhr.setRequestHeader('X-Room-Token', currentToken);
+          xhr.setRequestHeader('X-File-Name', encodeURIComponent(file.name));
+          xhr.setRequestHeader('X-File-Type', encodeURIComponent(file.type || 'application/octet-stream'));
+
+          xhr.upload.onprogress = (e) => {
+            if (e.lengthComputable) {
+              const pct = Math.round((e.loaded / e.total) * 100);
+              progressText.textContent = `アップロード中 (${index + 1}/${total}): ${file.name}`;
+              progressPct.textContent = `${pct}%`;
+              progressBar.style.width = `${pct}%`;
+            }
+          };
+
+          xhr.onload = () => {
+            let data = {};
+            try { data = JSON.parse(xhr.responseText || '{}'); } catch {}
+            if (xhr.status >= 200 && xhr.status < 300) {
+              resolve(data);
+            } else {
+              reject(new Error(data.error || 'アップロードに失敗しました。'));
+            }
+          };
+
+          xhr.onerror = () => reject(new Error('通信エラーが発生しました。'));
+          xhr.send(file);
+        });
+      }
+
+      async function uploadFiles(files) {
+        if (!files.length || isUploading) return;
+        isUploading = true;
+        showMessage(roomMsg, '');
+        progressBox.classList.add('show');
+        progressBar.style.width = '0%';
+
+        try {
+          for (let i = 0; i < files.length; i++) {
+            await uploadSingleFile(files[i], i, files.length);
+          }
+          await fetchRoomSilent();
+        } catch (err) {
+          showMessage(roomMsg, err.message || 'アップロードに失敗しました。', true);
+        } finally {
+          isUploading = false;
+          progressBox.classList.remove('show');
+          progressBar.style.width = '0%';
+        }
+      }
+
+      // テキスト共有
+      sendNoteBtn.addEventListener('click', async () => {
+        const text = noteInput.value.trim();
+        if (!text) return;
+        sendNoteBtn.disabled = true;
+        showMessage(roomMsg, '');
+        try {
+          const res = await fetch('./api/notes', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Room-Token': currentToken
+            },
+            body: JSON.stringify({ text })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showMessage(roomMsg, data.error || '送信に失敗しました。', true);
+            return;
+          }
+          noteInput.value = '';
+          await fetchRoomSilent();
+        } catch {
+          showMessage(roomMsg, '通信エラーが発生しました。', true);
+        } finally {
+          sendNoteBtn.disabled = false;
+        }
+      });
+
+      // アイテム削除
+      async function deleteItem(id, btn) {
+        btn.disabled = true;
+        try {
+          const res = await fetch(`./api/items/${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+            headers: { 'X-Room-Token': currentToken }
+          });
+          if (res.ok) {
+            await fetchRoomSilent();
+          }
+        } catch {
+          btn.disabled = false;
+        }
+      }
+
+      // 上部操作ボタン
+      copyPwBtn.addEventListener('click', () => copyText(currentPassword, copyPwBtn, 'パスワードをコピー'));
+      refreshBtn.addEventListener('click', () => fetchRoomSilent());
+      leaveBtn.addEventListener('click', () => leaveRoom());
+
+      // 部屋削除（インライン2段階確認）
+      function resetDeleteConfirm() {
+        deleteRoomBtn.classList.remove('hidden');
+        confirmDeleteBox.classList.add('hidden');
+      }
+
+      deleteRoomBtn.addEventListener('click', () => {
+        deleteRoomBtn.classList.add('hidden');
+        confirmDeleteBox.classList.remove('hidden');
+      });
+
+      confirmDeleteNo.addEventListener('click', resetDeleteConfirm);
+
+      confirmDeleteYes.addEventListener('click', async () => {
+        confirmDeleteYes.disabled = true;
+        try {
+          await fetch('./api/rooms', {
+            method: 'DELETE',
+            headers: { 'X-Room-Token': currentToken }
+          });
+          leaveRoom('部屋を削除しました。');
+        } catch {
+          showMessage(roomMsg, '部屋の削除に失敗しました。', true);
+        } finally {
+          confirmDeleteYes.disabled = false;
+          resetDeleteConfirm();
+        }
+      });
+    })();
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a66383d66915d76b',t:'MTc5NjY0NjM0Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a66383d66915d76b',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
